@@ -24,15 +24,12 @@ import { RootStackParamList } from '../types';
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding4'>;
 
 export function Onboarding4Screen({ navigation }: Props) {
-  const { user, updateUser } = useAppState();
+  const { user, userAvatarImage, updateUser } = useAppState();
   const [bio, setBio] = useState(user.bio || '');
   const [pickerTarget, setPickerTarget] = useState<'profile' | 'bio' | null>(
     null
   );
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const selectedAvatar = PROFILE_AVATAR_OPTIONS.find(
-    (a) => a.id === user.avatarId
-  );
   const selectedBioPicture = PROFILE_AVATAR_OPTIONS.find(
     (a) => a.id === user.bioPictureId
   );
@@ -67,9 +64,9 @@ export function Onboarding4Screen({ navigation }: Props) {
             onPress={() => setPickerTarget('profile')}
             style={styles.pictureRow}
           >
-            {selectedAvatar ? (
+            {userAvatarImage ? (
               <Image
-                source={selectedAvatar.image}
+                source={userAvatarImage}
                 style={styles.avatarPreview}
                 resizeMode="cover"
               />

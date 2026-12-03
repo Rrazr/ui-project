@@ -3,16 +3,12 @@ import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PROFILE_AVATAR_OPTIONS } from '../mockData';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
 
 export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
-  const { user } = useAppState();
-  const selectedAvatar = PROFILE_AVATAR_OPTIONS.find(
-    (a) => a.id === user.avatarId
-  );
+  const { userAvatarImage } = useAppState();
 
   const renderIcon = (routeName: string) => {
     switch (routeName) {
@@ -29,9 +25,9 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
           />
         );
       case 'PersonalProfile':
-        return selectedAvatar ? (
+        return userAvatarImage ? (
           <Image
-            source={selectedAvatar.image}
+            source={userAvatarImage}
             style={styles.profileCircle}
             resizeMode="cover"
           />

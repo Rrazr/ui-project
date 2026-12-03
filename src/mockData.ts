@@ -12,6 +12,18 @@ const ockAvatar = require('../assets/figma/7b92f.png');
 const garyAvatar = require('../assets/figma/6ccfb.png');
 const garyPostImg = require('../assets/figma/4478b.png');
 
+const jeffAvatar = require('../assets/swipe/jeff-avatar.png');
+const jeffMain = require('../assets/swipe/jeff-main.png');
+const garySwipeMain = require('../assets/swipe/gary-main.jpg');
+const timAvatar = require('../assets/swipe/tim-avatar.jpg');
+const timMain = require('../assets/swipe/tim-main.png');
+const larryAvatar = require('../assets/swipe/larry-avatar.jpg');
+const larryMain = require('../assets/swipe/larry-main.png');
+const steveAvatar = require('../assets/swipe/steve-avatar.jpg');
+const steveMain = require('../assets/swipe/steve-main.jpg');
+const eddieAvatar = require('../assets/swipe/eddie-avatar.jpg');
+const eddieMain = require('../assets/swipe/eddie-main.jpg');
+
 export const PROFILE_AVATAR_OPTIONS = [
   {
     id: 'magneto',
@@ -213,7 +225,9 @@ export const HENCHMAN_PROFILES: HenchmanProfile[] = [
     skills: ['Heavy Lifting', 'Intimidation'],
     availability: 'Full Time',
     avatarEmoji: '🦍',
-    accentColor: '#E5E5E5',
+    avatarImage: jeffAvatar,
+    mainImage: jeffMain,
+    accentColor: '#121824',
   },
   {
     id: 'hench-2',
@@ -223,6 +237,8 @@ export const HENCHMAN_PROFILES: HenchmanProfile[] = [
     skills: ['Getaway Driving', 'Navigation'],
     availability: 'Contract',
     avatarEmoji: '🏎️',
+    avatarImage: garyAvatar,
+    mainImage: garySwipeMain,
     accentColor: '#2B1919',
   },
   {
@@ -233,6 +249,8 @@ export const HENCHMAN_PROFILES: HenchmanProfile[] = [
     skills: ['Telekinesis', 'Teleportation'],
     availability: 'Full Time',
     avatarEmoji: '🧠',
+    avatarImage: timAvatar,
+    mainImage: timMain,
     accentColor: '#201B38',
   },
   {
@@ -243,6 +261,8 @@ export const HENCHMAN_PROFILES: HenchmanProfile[] = [
     skills: ['Demolition', 'Optic Blasts'],
     availability: 'Part Time',
     avatarEmoji: '😎',
+    avatarImage: larryAvatar,
+    mainImage: larryMain,
     accentColor: '#2E1E16',
   },
   {
@@ -253,6 +273,8 @@ export const HENCHMAN_PROFILES: HenchmanProfile[] = [
     skills: ['Stealth', 'Hacking'],
     availability: 'Full Time',
     avatarEmoji: '🥷',
+    avatarImage: steveAvatar,
+    mainImage: steveMain,
     accentColor: '#14292B',
   },
   {
@@ -263,6 +285,8 @@ export const HENCHMAN_PROFILES: HenchmanProfile[] = [
     skills: ['Explosives', 'Daddy Issues'],
     availability: 'Part Time',
     avatarEmoji: '💣',
+    avatarImage: eddieAvatar,
+    mainImage: eddieMain,
     accentColor: '#302215',
   },
 ];
@@ -274,6 +298,7 @@ export const INITIAL_THREADS: ChatThread[] = [
     participantName: 'Dr. Doom',
     participantTagline: "Doom is no man's second choice",
     avatarEmoji: '🛡️',
+    avatarImage: doomAvatar,
     lastMessage: 'Report to Castle Doom at dawn.',
     timeAgo: '5m ago',
     messages: [
@@ -297,6 +322,7 @@ export const INITIAL_THREADS: ChatThread[] = [
     participantName: 'Jeff',
     participantTagline: 'Big Boy',
     avatarEmoji: '🦍',
+    avatarImage: jeffAvatar,
     lastMessage: 'Do you guys provide XXL ski masks?',
     timeAgo: '24m ago',
     messages: [
@@ -320,6 +346,7 @@ export const INITIAL_THREADS: ChatThread[] = [
     participantName: 'Dr. Octopus',
     participantTagline: 'Nuclear Physicist and Inventor',
     avatarEmoji: '🐙',
+    avatarImage: ockAvatar,
     lastMessage: 'Remember: it is an unpaid internship.',
     timeAgo: '2h ago',
     messages: [
@@ -337,6 +364,7 @@ export const INITIAL_THREADS: ChatThread[] = [
     participantName: 'Getaway Gary',
     participantTagline: 'Best driver in Gotham',
     avatarEmoji: '🚗',
+    avatarImage: garyAvatar,
     lastMessage: 'Cash or crypto only, no checks.',
     timeAgo: '1d ago',
     messages: [

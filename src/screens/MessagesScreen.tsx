@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   FlatList,
+  Image,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -38,7 +39,15 @@ export function MessagesScreen() {
             }
             style={styles.row}
           >
-            <CheckerPlaceholder size={56} circle />
+            {item.avatarImage ? (
+              <Image
+                source={item.avatarImage}
+                style={styles.avatarImg}
+                resizeMode="cover"
+              />
+            ) : (
+              <CheckerPlaceholder size={56} circle />
+            )}
             <View style={styles.textCol}>
               <Text style={styles.name} numberOfLines={1}>
                 {item.participantName}
@@ -79,6 +88,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 18,
     gap: 18,
+  },
+  avatarImg: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
   },
   textCol: {
     flex: 1,

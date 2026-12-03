@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   FlatList,
+  Image,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -66,12 +67,21 @@ export function MessageChatScreen({ navigation, route }: Props) {
                   catchphrase: thread.participantTagline,
                   bio: thread.lastMessage,
                   avatarEmoji: thread.avatarEmoji,
+                  avatarImage: thread.avatarImage,
                 },
               })
             }
             style={styles.centerProfile}
           >
-            <CheckerPlaceholder size={78} circle />
+            {thread.avatarImage ? (
+              <Image
+                source={thread.avatarImage}
+                style={styles.avatarImg}
+                resizeMode="cover"
+              />
+            ) : (
+              <CheckerPlaceholder size={78} circle />
+            )}
             <Text style={styles.name} numberOfLines={1}>
               {thread.participantName}
             </Text>
@@ -135,6 +145,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     marginTop: 12,
+  },
+  avatarImg: {
+    width: 78,
+    height: 78,
+    borderRadius: 39,
   },
   name: {
     fontSize: theme.typography.xxl,

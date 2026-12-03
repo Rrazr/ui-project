@@ -1,6 +1,9 @@
-import React, { useLayoutEffect } from 'react';
+import React from 'react';
 import {
   Dimensions,
+  Image,
+  ImageSourcePropType,
+  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -29,43 +32,35 @@ export interface DeckCardData {
   badge: string;
   meta: string;
   avatarEmoji: string;
+  avatarImage?: ImageSourcePropType;
+  mainImage?: ImageSourcePropType;
   accentColor: string;
 }
 
-interface SwipeDeckProps {
-  cards: DeckCardData[];
-  emptyTitle: string;
-  emptySubtitle: string;
+interface SwipeCardProps {
+  card: DeckCardData;
+  isTop: boolean;
   onSwipe: (card: DeckCardData, direction: 'left' | 'right') => void;
   onPressHeader: (card: DeckCardData) => void;
-  onReset: () => void;
 }
 
-export function SwipeDeck({
-  cards,
-  emptyTitle,
-  emptySubtitle,
-  onSwipe,
-  onPressHeader,
-  onReset,
-}: SwipeDeckProps) {
+function SwipeCard({ card, isTop, onSwipe, onPressHeader }: SwipeCardProps) {
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
+  const headerVisible = useSharedValue(1);
 
-  const currentCard = cards[0];
-  const nextCard = cards[1];
-
-  useLayoutEffect(() => {
-    translateX.value = 0;
-    translateY.value = 0;
-  }, [currentCard?.id, translateX, translateY]);
+  const toggleHeader = () => {
+    headerVisible.value = withTiming(headerVisible.value === 1 ? 0 : 1, {
+      duration: 220,
+    });
+  };
 
   const completeSwipe = (direction: 'left' | 'right') => {
-    if (!currentCard) return;
-    onSwipe(currentCard, direction);
+    onSwipe(card, direction);
   };
 
   const panGesture = Gesture.Pan()
+    .enabled(isTop)
     .onUpdate((event) => {
       translateX.value = event.translationX;
       translateY.value = event.translationY * 0.35;
@@ -109,6 +104,89 @@ export function SwipeDeck({
     opacity: interpolate(translateX.value, [-SWIPE_THRESHOLD, -20], [1, 0], 'clamp'),
   }));
 
+  const headerAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: interpolate(headerVisible.value, [0, 1], [-140, 0]) },
+    ],
+    opacity: headerVisible.value,
+  }));
+
+  return (
+    <GestureDetector gesture={panGesture}>
+      <Animated.View
+        style={[
+          styles.card,
+          { backgroundColor: card.accentColor },
+          cardAnimatedStyle,
+        ]}
+      >
+        <Pressable onPress={toggleHeader} style={styles.bgPressable}>
+          {card.mainImage ? (
+            <Image
+              source={card.mainImage}
+              style={styles.cardBgImage}
+              resizeMode="cover"
+            />
+          ) : null}
+        </Pressable>
+        <Animated.View style={[styles.profileHeaderWrap, headerAnimatedStyle]}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => onPressHeader(card)}
+            style={styles.profileHeader}
+          >
+            {card.avatarImage ? (
+              <Image
+                source={card.avatarImage}
+                style={styles.avatarCircle}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={styles.avatarCircle} />
+            )}
+            <View style={styles.headerTextCol}>
+              <Text style={styles.cardTitle} numberOfLines={1}>
+                {card.title}
+              </Text>
+              <Text style={styles.cardSubtitle} numberOfLines={1}>
+                {card.subtitle}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </Animated.View>
+
+        <Animated.View style={[styles.stamp, styles.likeStamp, likeStampStyle]}>
+          <Text style={[styles.stampText, { color: '#4CAF50' }]}>MATCH</Text>
+        </Animated.View>
+        <Animated.View style={[styles.stamp, styles.nopeStamp, nopeStampStyle]}>
+          <Text style={[styles.stampText, { color: theme.colors.primary }]}>
+            PASS
+          </Text>
+        </Animated.View>
+      </Animated.View>
+    </GestureDetector>
+  );
+}
+
+interface SwipeDeckProps {
+  cards: DeckCardData[];
+  emptyTitle: string;
+  emptySubtitle: string;
+  onSwipe: (card: DeckCardData, direction: 'left' | 'right') => void;
+  onPressHeader: (card: DeckCardData) => void;
+  onReset: () => void;
+}
+
+export function SwipeDeck({
+  cards,
+  emptyTitle,
+  emptySubtitle,
+  onSwipe,
+  onPressHeader,
+  onReset,
+}: SwipeDeckProps) {
+  const currentCard = cards[0];
+
   if (!currentCard) {
     return (
       <View style={styles.emptyBox}>
@@ -121,62 +199,20 @@ export function SwipeDeck({
     );
   }
 
+  const visibleCards = cards.slice(0, 3).reverse();
+
   return (
     <View style={styles.deckWrapper}>
       <View style={styles.cardStack}>
-        {nextCard ? (
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: nextCard.accentColor },
-            ]}
-          >
-            <View style={styles.profileHeader}>
-              <View style={styles.avatarCircle} />
-              <View style={styles.headerTextCol}>
-                <Text style={styles.cardTitle} numberOfLines={1}>
-                  {nextCard.title}
-                </Text>
-                <Text style={styles.cardSubtitle} numberOfLines={1}>
-                  {nextCard.subtitle}
-                </Text>
-              </View>
-            </View>
-          </View>
-        ) : null}
-
-        <GestureDetector gesture={panGesture}>
-          <Animated.View
-            style={[
-              styles.card,
-              { backgroundColor: currentCard.accentColor },
-              cardAnimatedStyle,
-            ]}
-          >
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() => onPressHeader(currentCard)}
-              style={styles.profileHeader}
-            >
-              <View style={styles.avatarCircle} />
-              <View style={styles.headerTextCol}>
-                <Text style={styles.cardTitle} numberOfLines={1}>
-                  {currentCard.title}
-                </Text>
-                <Text style={styles.cardSubtitle} numberOfLines={1}>
-                  {currentCard.subtitle}
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            <Animated.View style={[styles.stamp, styles.likeStamp, likeStampStyle]}>
-              <Text style={[styles.stampText, { color: '#4CAF50' }]}>MATCH</Text>
-            </Animated.View>
-            <Animated.View style={[styles.stamp, styles.nopeStamp, nopeStampStyle]}>
-              <Text style={[styles.stampText, { color: theme.colors.primary }]}>PASS</Text>
-            </Animated.View>
-          </Animated.View>
-        </GestureDetector>
+        {visibleCards.map((card) => (
+          <SwipeCard
+            key={card.id}
+            card={card}
+            isTop={card.id === currentCard.id}
+            onSwipe={onSwipe}
+            onPressHeader={onPressHeader}
+          />
+        ))}
       </View>
     </View>
   );
@@ -196,6 +232,19 @@ const styles = StyleSheet.create({
     position: 'absolute',
     inset: 0,
     overflow: 'hidden',
+  },
+  bgPressable: {
+    position: 'absolute',
+    inset: 0,
+  },
+  profileHeaderWrap: {
+    width: '100%',
+  },
+  cardBgImage: {
+    position: 'absolute',
+    inset: 0,
+    width: '100%',
+    height: '100%',
   },
   profileHeader: {
     height: 124,

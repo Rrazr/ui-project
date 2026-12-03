@@ -28,14 +28,11 @@ const PROFILE_SKILLS = ['Telekinesis', 'Teleportation'];
 export function PersonalProfileScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { user, updateUser } = useAppState();
+  const { user, userAvatarImage, updateUser } = useAppState();
   const [pickerTarget, setPickerTarget] = useState<'profile' | 'bio' | null>(
     null
   );
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const selectedAvatar = PROFILE_AVATAR_OPTIONS.find(
-    (a) => a.id === user.avatarId
-  );
   const selectedBioPicture = PROFILE_AVATAR_OPTIONS.find(
     (a) => a.id === user.bioPictureId
   );
@@ -71,9 +68,9 @@ export function PersonalProfileScreen() {
           onPress={() => setPickerTarget('profile')}
           style={styles.pictureRow}
         >
-          {selectedAvatar ? (
+          {userAvatarImage ? (
             <Image
-              source={selectedAvatar.image}
+              source={userAvatarImage}
               style={styles.avatarPreview}
               resizeMode="cover"
             />

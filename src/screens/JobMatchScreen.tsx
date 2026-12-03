@@ -35,6 +35,8 @@ export function JobMatchScreen() {
           badge: h.availability,
           meta: 'Henchman for Hire',
           avatarEmoji: h.avatarEmoji,
+          avatarImage: h.avatarImage,
+          mainImage: h.mainImage,
           accentColor: h.accentColor,
         }));
     }
@@ -61,6 +63,7 @@ export function JobMatchScreen() {
         catchphrase: card.subtitle,
         bio: `${card.bio}\n\n${card.meta}`,
         avatarEmoji: card.avatarEmoji,
+        avatarImage: card.avatarImage,
         skills: card.skills,
         roleLabel: isEmployer ? 'Henchman Candidate' : 'Villain Job Listing',
       },
@@ -76,7 +79,14 @@ export function JobMatchScreen() {
         }
         emptySubtitle="Check your Messages for new matches, or reload the deck."
         onSwipe={(card, dir) =>
-          recordSwipe(card.id, dir, card.title, card.subtitle, card.avatarEmoji)
+          recordSwipe(
+            card.id,
+            dir,
+            card.title,
+            card.subtitle,
+            card.avatarEmoji,
+            card.avatarImage
+          )
         }
         onPressHeader={handlePressHeader}
         onReset={resetDeck}

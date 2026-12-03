@@ -42,13 +42,21 @@ const DEFAULT_STATE: PersistedState = {
 
 interface AppStateContextValue extends PersistedState {
   isHydrated: boolean;
+  userAvatarImage: ImageSourcePropType | undefined;
   updateUser: (patch: Partial<UserProfile>) => void;
   setRole: (role: UserRole) => void;
   toggleSkill: (skill: string) => void;
   togglePreference: (pref: string) => void;
   addPost: (content: string, postImage?: ImageSourcePropType) => void;
   addJobListing: (job: Omit<VillainJob, 'id' | 'employerName' | 'avatarEmoji' | 'accentColor'>) => void;
-  recordSwipe: (targetId: string, direction: 'left' | 'right', targetName?: string, targetTagline?: string, avatarEmoji?: string) => void;
+  recordSwipe: (
+    targetId: string,
+    direction: 'left' | 'right',
+    targetName?: string,
+    targetTagline?: string,
+    avatarEmoji?: string,
+    avatarImage?: ImageSourcePropType
+  ) => void;
   resetDeck: () => void;
   sendMessage: (threadId: string, text: string) => void;
   signOut: () => void;
@@ -160,7 +168,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     direction: 'left' | 'right',
     targetName?: string,
     targetTagline?: string,
-    avatarEmoji?: string
+    avatarEmoji?: string,
+    avatarImage?: ImageSourcePropType
   ) => {
     persist((prev) => {
       const likedIds =
@@ -183,6 +192,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
               participantName: targetName,
               participantTagline: targetTagline || 'Matched via Job Match',
               avatarEmoji: avatarEmoji || '⚡',
+              avatarImage,
               lastMessage: 'New match! Say hello.',
               timeAgo: 'Just now',
               messages: [
@@ -241,11 +251,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     // Keep persisted posts/jobs, just a clean hook if needed later
   };
 
+  const userAvatarImage = PROFILE_AVATAR_OPTIONS.find(
+    (a) => a.id === state.user.avatarId
+  )?.image;
+
   return (
     <AppStateContext.Provider
       value={{
         ...state,
         isHydrated,
+        userAvatarImage,
         updateUser,
         setRole,
         toggleSkill,

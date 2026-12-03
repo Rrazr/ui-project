@@ -51,6 +51,8 @@ export interface HenchmanProfile {
   skills: string[];
   availability: string;
   avatarEmoji: string;
+  avatarImage?: ImageSourcePropType;
+  mainImage?: ImageSourcePropType;
   accentColor: string;
 }
 
@@ -67,6 +69,7 @@ export interface ChatThread {
   participantName: string;
   participantTagline: string;
   avatarEmoji: string;
+  avatarImage?: ImageSourcePropType;
   lastMessage: string;
   timeAgo: string;
   messages: ChatMessage[];

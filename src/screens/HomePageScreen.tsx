@@ -19,7 +19,7 @@ import { RootStackParamList, SocialPost } from '../types';
 export function HomePageScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { posts, user } = useAppState();
+  const { posts, user, userAvatarImage } = useAppState();
   const [query, setQuery] = useState('');
 
   const filteredPosts = useMemo(() => {
@@ -42,6 +42,8 @@ export function HomePageScreen() {
   };
 
   const openProfile = (post: SocialPost) => {
+    const resolvedAvatar =
+      post.authorId === 'me' ? userAvatarImage : post.avatarImage;
     navigation.navigate('ProfileView', {
       profile: {
         id: post.authorId,
@@ -49,7 +51,7 @@ export function HomePageScreen() {
         catchphrase: post.authorTagline,
         bio: post.content,
         avatarEmoji: post.avatarEmoji,
-        avatarImage: post.avatarImage,
+        avatarImage: resolvedAvatar,
       },
     });
   };
@@ -80,15 +82,18 @@ export function HomePageScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => (
+        renderItem={({ item }) => {
+          const avatarSource =
+            item.authorId === 'me' ? userAvatarImage : item.avatarImage;
+          return (
           <View style={styles.postBlock}>
             <TouchableOpacity
               activeOpacity={0.75}
               onPress={() => openProfile(item)}
               style={styles.postHeader}
             >
-              {item.avatarImage ? (
-                <Image source={item.avatarImage} style={styles.avatarImg} />
+              {avatarSource ? (
+                <Image source={avatarSource} style={styles.avatarImg} />
               ) : (
                 <View style={styles.avatarPlaceholder} />
               )}
@@ -108,7 +113,8 @@ export function HomePageScreen() {
 
             <Text style={styles.postContent}>{item.content}</Text>
           </View>
-        )}
+          );
+        }}
       />
     </ScreenBackground>
   );
