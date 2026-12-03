@@ -1,12 +1,18 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PROFILE_AVATAR_OPTIONS } from '../mockData';
+import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
 
 export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const { user } = useAppState();
+  const selectedAvatar = PROFILE_AVATAR_OPTIONS.find(
+    (a) => a.id === user.avatarId
+  );
 
   const renderIcon = (routeName: string) => {
     switch (routeName) {
@@ -23,7 +29,15 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
           />
         );
       case 'PersonalProfile':
-        return <View style={styles.profileCircle} />;
+        return selectedAvatar ? (
+          <Image
+            source={selectedAvatar.image}
+            style={styles.profileCircle}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={styles.profileCircle} />
+        );
       default:
         return <Ionicons name="ellipse" size={28} color={theme.colors.primary} />;
     }

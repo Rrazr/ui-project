@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,6 +12,8 @@ import { ScreenBackground } from '../components/ScreenBackground';
 import { CheckerPlaceholder } from '../components/CheckerPlaceholder';
 import { LabeledInput } from '../components/LabeledInput';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { ProfilePictureModal } from '../components/ProfilePictureModal';
+import { PROFILE_AVATAR_OPTIONS } from '../mockData';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
 import { RootStackParamList } from '../types';
@@ -23,6 +26,12 @@ export function CreateJobListingScreen({ navigation }: Props) {
   const [jobType, setJobType] = useState('');
   const [description, setDescription] = useState('');
   const [requirements, setRequirements] = useState('');
+  const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
+  const [pickerVisible, setPickerVisible] = useState(false);
+
+  const selectedImage = PROFILE_AVATAR_OPTIONS.find(
+    (a) => a.id === selectedImageId
+  );
 
   const handleSubmit = () => {
     if (!title.trim()) return;
@@ -48,8 +57,20 @@ export function CreateJobListingScreen({ navigation }: Props) {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <TouchableOpacity activeOpacity={0.8} style={styles.pictureRow}>
-          <CheckerPlaceholder size={100} />
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => setPickerVisible(true)}
+          style={styles.pictureRow}
+        >
+          {selectedImage ? (
+            <Image
+              source={selectedImage.image}
+              style={styles.picturePreview}
+              resizeMode="cover"
+            />
+          ) : (
+            <CheckerPlaceholder size={100} />
+          )}
           <Text style={styles.pictureLabel}>Select Job Picture</Text>
         </TouchableOpacity>
 
@@ -83,6 +104,14 @@ export function CreateJobListingScreen({ navigation }: Props) {
           style={styles.submitBtn}
         />
       </ScrollView>
+
+      <ProfilePictureModal
+        visible={pickerVisible}
+        title="Select Job Picture"
+        selectedId={selectedImageId}
+        onSelect={setSelectedImageId}
+        onClose={() => setPickerVisible(false)}
+      />
     </ScreenBackground>
   );
 }
@@ -104,6 +133,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 24,
+  },
+  picturePreview: {
+    width: 100,
+    height: 100,
+    borderWidth: 1,
+    borderColor: '#565656',
   },
   pictureLabel: {
     fontSize: theme.typography.lg,

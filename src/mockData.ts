@@ -12,16 +12,71 @@ const ockAvatar = require('../assets/figma/7b92f.png');
 const garyAvatar = require('../assets/figma/6ccfb.png');
 const garyPostImg = require('../assets/figma/4478b.png');
 
+export const PROFILE_AVATAR_OPTIONS = [
+  {
+    id: 'magneto',
+    name: 'Magneto',
+    image: require('../assets/avatars/magneto.jpg'),
+  },
+  {
+    id: 'thanos',
+    name: 'Thanos',
+    image: require('../assets/avatars/thanos.jpg'),
+  },
+  {
+    id: 'venom',
+    name: 'Venom',
+    image: require('../assets/avatars/venom.jpg'),
+  },
+  {
+    id: 'green-goblin',
+    name: 'Green Goblin',
+    image: require('../assets/avatars/green-goblin.jpg'),
+  },
+  {
+    id: 'ultron',
+    name: 'Ultron',
+    image: require('../assets/avatars/ultron.jpg'),
+  },
+  {
+    id: 'magneto-action',
+    name: 'Magneto Action',
+    image: require('../assets/avatars/magneto-action.jpg'),
+  },
+  {
+    id: 'thanos-action',
+    name: 'Thanos Action',
+    image: require('../assets/avatars/thanos-action.png'),
+  },
+  {
+    id: 'venom-action',
+    name: 'Venom Action',
+    image: require('../assets/avatars/venom-action.png'),
+  },
+  {
+    id: 'green-goblin-action',
+    name: 'Green Goblin Action',
+    image: require('../assets/avatars/green-goblin-action.png'),
+  },
+  {
+    id: 'ultron-action',
+    name: 'Ultron Action',
+    image: require('../assets/avatars/ultron-action.png'),
+  },
+] as const;
+
 export const DEFAULT_USER: UserProfile = {
-  email: 'ExampleEmail@email.com',
-  password: 'password123',
+  email: '',
+  password: '',
   name: 'Vector Vance',
   catchphrase: 'Available for nefarious deeds',
-  bio: 'Reliable henchman with 4 years of secret lair experience, clean getaway record, and zero snitching.',
+  bio: '',
+  avatarId: null,
+  bioPictureId: null,
   role: 'employer',
-  skills: ['Telekinesis', 'Teleportation'],
-  preferences: ['Full Time'],
-  darkMode: false,
+  skills: [],
+  preferences: [],
+  darkMode: true,
   notifications: false,
 };
 

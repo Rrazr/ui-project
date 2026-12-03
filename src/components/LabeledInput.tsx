@@ -21,6 +21,7 @@ export function LabeledInput({
   iconName,
   containerStyle,
   style,
+  onContentSizeChange,
   ...rest
 }: LabeledInputProps) {
   return (
@@ -37,7 +38,12 @@ export function LabeledInput({
         ) : null}
         <TextInput
           placeholderTextColor={theme.colors.textSecondary}
-          style={[styles.input, rest.multiline && styles.multilineInput, style]}
+          scrollEnabled={rest.multiline ? false : rest.scrollEnabled}
+          onContentSizeChange={onContentSizeChange}
+          style={[
+            rest.multiline ? styles.multilineInput : styles.input,
+            style,
+          ]}
           {...rest}
         />
       </View>
@@ -67,9 +73,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   multilineBox: {
-    alignItems: 'flex-start',
-    paddingVertical: 12,
-    minHeight: 110,
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    paddingVertical: 10,
+    minHeight: 120,
   },
   icon: {
     marginRight: 8,
@@ -81,7 +88,12 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   multilineInput: {
+    width: '100%',
+    color: theme.colors.textPrimary,
+    fontSize: theme.typography.sm,
+    letterSpacing: 0.3,
     textAlignVertical: 'top',
-    minHeight: 86,
+    lineHeight: 20,
+    minHeight: 100,
   },
 });

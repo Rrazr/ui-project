@@ -19,11 +19,14 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 export function LoginScreen({ navigation }: Props) {
   const { user, updateUser } = useAppState();
   const [email, setEmail] = useState(user.email || '');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState(user.password || '');
 
   const handleLogin = () => {
-    if (email.trim()) {
-      updateUser({ email: email.trim() });
+    if (email.trim() || password) {
+      updateUser({
+        email: email.trim() || user.email,
+        password: password || user.password,
+      });
     }
     navigation.replace('MainTabs');
   };

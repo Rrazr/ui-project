@@ -1,10 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { ImageSourcePropType } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   DEFAULT_USER,
   HENCHMAN_PROFILES,
   INITIAL_POSTS,
   INITIAL_THREADS,
+  PROFILE_AVATAR_OPTIONS,
   VILLAIN_JOBS,
 } from '../mockData';
 import {
@@ -44,7 +46,7 @@ interface AppStateContextValue extends PersistedState {
   setRole: (role: UserRole) => void;
   toggleSkill: (skill: string) => void;
   togglePreference: (pref: string) => void;
-  addPost: (content: string) => void;
+  addPost: (content: string, postImage?: ImageSourcePropType) => void;
   addJobListing: (job: Omit<VillainJob, 'id' | 'employerName' | 'avatarEmoji' | 'accentColor'>) => void;
   recordSwipe: (targetId: string, direction: 'left' | 'right', targetName?: string, targetTagline?: string, avatarEmoji?: string) => void;
   resetDeck: () => void;
@@ -60,35 +62,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => {
-        if (!mounted) return;
-        if (raw) {
-          try {
-            const parsed = JSON.parse(raw) as Partial<PersistedState>;
-            const hydratedPosts = (parsed.posts || INITIAL_POSTS).map((p) => {
-              const seed = INITIAL_POSTS.find((ip) => ip.id === p.id);
-              return seed
-                ? {
-                    ...p,
-                    avatarImage: seed.avatarImage,
-                    postImage: seed.postImage,
-                  }
-                : p;
-            });
-            setState({
-              ...DEFAULT_STATE,
-              ...parsed,
-              posts: hydratedPosts,
-              user: { ...DEFAULT_USER, ...(parsed.user || {}) },
-            });
-          } catch {
-            // Ignore corrupted JSON and fall back to defaults
-          }
-        }
-      })
+    AsyncStorage.clear()
+      .catch(() => {})
       .finally(() => {
-        if (mounted) setIsHydrated(true);
+        if (mounted) {
+          setState(DEFAULT_STATE);
+          setIsHydrated(true);
+        }
       });
     return () => {
       mounted = false;
@@ -96,11 +76,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const persist = (updater: (prev: PersistedState) => PersistedState) => {
-    setState((prev) => {
-      const next = updater(prev);
-      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
-      return next;
-    });
+    setState((prev) => updater(prev));
   };
 
   const updateUser = (patch: Partial<UserProfile>) => {
@@ -134,24 +110,31 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  const addPost = (content: string) => {
+  const addPost = (content: string, postImage?: ImageSourcePropType) => {
     const trimmed = content.trim();
     if (!trimmed) return;
-    persist((prev) => ({
-      ...prev,
-      posts: [
-        {
-          id: `post-${Date.now()}`,
-          authorId: 'me',
-          authorName: prev.user.name || 'You',
-          authorTagline: prev.user.catchphrase || 'Aspiring Menace',
-          avatarEmoji: prev.user.role === 'employer' ? '🦹' : '🥷',
-          content: trimmed,
-          timestamp: 'Just now',
-        },
-        ...prev.posts,
-      ],
-    }));
+    persist((prev) => {
+      const userAvatar = PROFILE_AVATAR_OPTIONS.find(
+        (a) => a.id === prev.user.avatarId
+      )?.image;
+      return {
+        ...prev,
+        posts: [
+          {
+            id: `post-${Date.now()}`,
+            authorId: 'me',
+            authorName: prev.user.name || 'You',
+            authorTagline: prev.user.catchphrase || 'Aspiring Menace',
+            avatarEmoji: prev.user.role === 'employer' ? '🦹' : '🥷',
+            avatarImage: userAvatar,
+            postImage,
+            content: trimmed,
+            timestamp: 'Just now',
+          },
+          ...prev.posts,
+        ],
+      };
+    });
   };
 
   const addJobListing = (

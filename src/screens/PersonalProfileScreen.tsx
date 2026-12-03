@@ -1,9 +1,14 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  Image,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -12,6 +17,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { CheckerPlaceholder } from '../components/CheckerPlaceholder';
 import { LabeledInput } from '../components/LabeledInput';
+import { ProfilePictureModal } from '../components/ProfilePictureModal';
+import { PROFILE_AVATAR_OPTIONS } from '../mockData';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
 import { RootStackParamList } from '../types';
@@ -21,58 +28,128 @@ const PROFILE_SKILLS = ['Telekinesis', 'Teleportation'];
 export function PersonalProfileScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { user, updateUser, toggleSkill } = useAppState();
+  const { user, updateUser } = useAppState();
+  const [pickerTarget, setPickerTarget] = useState<'profile' | 'bio' | null>(
+    null
+  );
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const selectedAvatar = PROFILE_AVATAR_OPTIONS.find(
+    (a) => a.id === user.avatarId
+  );
+  const selectedBioPicture = PROFILE_AVATAR_OPTIONS.find(
+    (a) => a.id === user.bioPictureId
+  );
 
   return (
     <ScreenBackground>
-      <View style={styles.header}>
-        <View style={styles.headerSpacer} />
-        <Text style={styles.title}>Profile</Text>
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={{ flex: 1 }}
+        >
+        <View style={styles.header}>
+          <View style={styles.headerSpacer} />
+          <Text style={styles.title}>Profile</Text>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => navigation.navigate('Settings')}
+            style={styles.settingsBtn}
+          >
+            <Ionicons name="settings" size={28} color={theme.colors.textPrimary} />
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
+        >
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => navigation.navigate('Settings')}
-          style={styles.settingsBtn}
+          onPress={() => setPickerTarget('profile')}
+          style={styles.pictureRow}
         >
-          <Ionicons name="settings" size={28} color={theme.colors.textPrimary} />
+          {selectedAvatar ? (
+            <Image
+              source={selectedAvatar.image}
+              style={styles.avatarPreview}
+              resizeMode="cover"
+            />
+          ) : (
+            <CheckerPlaceholder size={100} circle />
+          )}
+          <Text style={styles.pictureLabel}>Change Profile Picture</Text>
         </TouchableOpacity>
-      </View>
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <TouchableOpacity activeOpacity={0.8} style={styles.pictureRow}>
-          <CheckerPlaceholder size={100} circle />
-          <Text style={styles.pictureLabel}>Select Profile Picture</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity activeOpacity={0.8} style={styles.pictureRow}>
-          <CheckerPlaceholder size={100} />
-          <Text style={styles.pictureLabel}>Select Bio Picture</Text>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => setPickerTarget('bio')}
+          style={styles.pictureRow}
+        >
+          {selectedBioPicture ? (
+            <Image
+              source={selectedBioPicture.image}
+              style={styles.bioPreview}
+              resizeMode="cover"
+            />
+          ) : (
+            <CheckerPlaceholder size={100} />
+          )}
+          <Text style={styles.pictureLabel}>Change Bio Picture</Text>
         </TouchableOpacity>
 
         <LabeledInput
           placeholder="Bio"
+          multiline
           value={user.bio}
           onChangeText={(bio) => updateUser({ bio })}
+          onFocus={() => {
+            setTimeout(() => scrollRef.current?.scrollTo({ y: 210, animated: true }), 120);
+          }}
+          onContentSizeChange={() => {
+            scrollRef.current?.scrollTo({ y: 210, animated: false });
+          }}
         />
 
         <Text style={styles.sectionTitle}>Skills</Text>
         <View style={styles.skillsGrid}>
-          {PROFILE_SKILLS.map((skill) => {
+          {(user.skills.length > 0 ? user.skills : PROFILE_SKILLS).map((skill) => {
             const selected = user.skills.includes(skill);
             return (
-              <TouchableOpacity
+              <View
                 key={skill}
-                onPress={() => toggleSkill(skill)}
                 style={[styles.skillChip, selected && styles.skillChipSelected]}
               >
                 <Text style={styles.skillText}>{skill}</Text>
-              </TouchableOpacity>
+              </View>
             );
           })}
         </View>
-      </ScrollView>
+        </ScrollView>
+        </KeyboardAvoidingView>
+      </TouchableWithoutFeedback>
+
+      <ProfilePictureModal
+        visible={pickerTarget !== null}
+        title={
+          pickerTarget === 'bio'
+            ? 'Select Bio Picture'
+            : 'Select Profile Picture'
+        }
+        selectedId={
+          pickerTarget === 'bio' ? user.bioPictureId : user.avatarId
+        }
+        onSelect={(id) => {
+          if (pickerTarget === 'bio') {
+            updateUser({ bioPictureId: id });
+          } else {
+            updateUser({ avatarId: id });
+          }
+        }}
+        onClose={() => setPickerTarget(null)}
+      />
     </ScreenBackground>
   );
 }
@@ -113,6 +190,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 24,
   },
+  avatarPreview: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 1,
+    borderColor: '#565656',
+  },
+  bioPreview: {
+    width: 100,
+    height: 100,
+    borderWidth: 1,
+    borderColor: '#565656',
+  },
   pictureLabel: {
     fontSize: theme.typography.lg,
     color: theme.colors.textPrimary,
@@ -128,17 +218,20 @@ const styles = StyleSheet.create({
   },
   skillsGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     gap: 14,
   },
   skillChip: {
-    flex: 1,
+    width: '47%',
     backgroundColor: theme.colors.background,
     borderRadius: 10,
     borderWidth: 2,
     borderColor: theme.colors.primary,
     paddingVertical: 12,
+    paddingHorizontal: 10,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   skillChipSelected: {
     backgroundColor: theme.colors.primary,

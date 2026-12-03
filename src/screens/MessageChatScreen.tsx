@@ -131,9 +131,10 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   centerProfile: {
+    alignSelf: 'center',
     alignItems: 'center',
     gap: 10,
-    marginTop: -20,
+    marginTop: 12,
   },
   name: {
     fontSize: theme.typography.xxl,

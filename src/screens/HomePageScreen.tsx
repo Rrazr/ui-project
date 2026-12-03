@@ -61,7 +61,7 @@ export function HomePageScreen() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Type in box..."
+            placeholder="Search..."
             placeholderTextColor={theme.colors.textSecondary}
             style={styles.searchInput}
           />

@@ -59,7 +59,7 @@ export function SettingsScreen({ navigation }: Props) {
               autoCapitalize="none"
             />
           ) : (
-            <Text style={styles.value}>{user.email}</Text>
+            <Text style={styles.value}>{user.email || 'ExampleEmail@email.com'}</Text>
           )}
           <PrimaryButton
             label={editingEmail ? 'Save Email' : 'Update Email'}
@@ -119,7 +119,7 @@ export function SettingsScreen({ navigation }: Props) {
 
       <View style={styles.bottomBar}>
         <PrimaryButton
-          label="SIGN OUT"
+          label="LOG OUT"
           onPress={handleSignOut}
           style={styles.signOutBtn}
         />

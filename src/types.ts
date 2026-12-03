@@ -8,6 +8,8 @@ export interface UserProfile {
   name: string;
   catchphrase: string;
   bio: string;
+  avatarId: string | null;
+  bioPictureId: string | null;
   role: UserRole;
   skills: string[];
   preferences: string[];

@@ -23,7 +23,7 @@ export function CreateChoiceScreen({ navigation }: Props) {
           style={styles.choiceBtn}
         />
         <PrimaryButton
-          label="Job listing"
+          label="Job Listing"
           onPress={() => navigation.navigate('CreateJobListing')}
           style={styles.choiceBtn}
         />

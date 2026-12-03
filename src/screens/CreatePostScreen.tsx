@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { CheckerPlaceholder } from '../components/CheckerPlaceholder';
 import { LabeledInput } from '../components/LabeledInput';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { ProfilePictureModal } from '../components/ProfilePictureModal';
+import { PROFILE_AVATAR_OPTIONS } from '../mockData';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
 import { RootStackParamList } from '../types';
@@ -14,10 +16,16 @@ type Props = NativeStackScreenProps<RootStackParamList, 'CreatePost'>;
 export function CreatePostScreen({ navigation }: Props) {
   const { addPost, user } = useAppState();
   const [content, setContent] = useState('');
+  const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
+  const [pickerVisible, setPickerVisible] = useState(false);
+
+  const selectedImage = PROFILE_AVATAR_OPTIONS.find(
+    (a) => a.id === selectedImageId
+  );
 
   const handlePost = () => {
     if (!content.trim()) return;
-    addPost(content);
+    addPost(content, selectedImage?.image);
     navigation.navigate('MainTabs', { screen: 'HomePage' });
   };
 
@@ -31,8 +39,20 @@ export function CreatePostScreen({ navigation }: Props) {
       </View>
 
       <View style={styles.body}>
-        <TouchableOpacity activeOpacity={0.8} style={styles.photoRow}>
-          <CheckerPlaceholder size={100} />
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => setPickerVisible(true)}
+          style={styles.photoRow}
+        >
+          {selectedImage ? (
+            <Image
+              source={selectedImage.image}
+              style={styles.photoPreview}
+              resizeMode="cover"
+            />
+          ) : (
+            <CheckerPlaceholder size={100} />
+          )}
           <Text style={styles.photoText}>Photo (Optional)</Text>
         </TouchableOpacity>
 
@@ -51,6 +71,14 @@ export function CreatePostScreen({ navigation }: Props) {
           style={styles.submitBtn}
         />
       </View>
+
+      <ProfilePictureModal
+        visible={pickerVisible}
+        title="Photo (Optional)"
+        selectedId={selectedImageId}
+        onSelect={setSelectedImageId}
+        onClose={() => setPickerVisible(false)}
+      />
     </ScreenBackground>
   );
 }
@@ -71,6 +99,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 28,
+  },
+  photoPreview: {
+    width: 100,
+    height: 100,
+    borderWidth: 1,
+    borderColor: '#565656',
   },
   photoText: {
     fontSize: theme.typography.lg,

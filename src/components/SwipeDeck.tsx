@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import {
   Dimensions,
   StyleSheet,
@@ -55,11 +55,14 @@ export function SwipeDeck({
   const currentCard = cards[0];
   const nextCard = cards[1];
 
+  useLayoutEffect(() => {
+    translateX.value = 0;
+    translateY.value = 0;
+  }, [currentCard?.id, translateX, translateY]);
+
   const completeSwipe = (direction: 'left' | 'right') => {
     if (!currentCard) return;
     onSwipe(currentCard, direction);
-    translateX.value = 0;
-    translateY.value = 0;
   };
 
   const panGesture = Gesture.Pan()

@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  Image,
+  Keyboard,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -12,6 +15,8 @@ import { OnboardingDots } from '../components/OnboardingDots';
 import { CheckerPlaceholder } from '../components/CheckerPlaceholder';
 import { LabeledInput } from '../components/LabeledInput';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { ProfilePictureModal } from '../components/ProfilePictureModal';
+import { PROFILE_AVATAR_OPTIONS } from '../mockData';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
 import { RootStackParamList } from '../types';
@@ -21,6 +26,16 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding4'>;
 export function Onboarding4Screen({ navigation }: Props) {
   const { user, updateUser } = useAppState();
   const [bio, setBio] = useState(user.bio || '');
+  const [pickerTarget, setPickerTarget] = useState<'profile' | 'bio' | null>(
+    null
+  );
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const selectedAvatar = PROFILE_AVATAR_OPTIONS.find(
+    (a) => a.id === user.avatarId
+  );
+  const selectedBioPicture = PROFILE_AVATAR_OPTIONS.find(
+    (a) => a.id === user.bioPictureId
+  );
 
   const handleFinish = () => {
     updateUser({
@@ -34,29 +49,64 @@ export function Onboarding4Screen({ navigation }: Props) {
 
   return (
     <ScreenBackground>
-      <View style={styles.container}>
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <View style={styles.container}>
         <OnboardingDots step={4} />
 
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
+          automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
         >
           <Text style={styles.heading}>Your Public Page</Text>
 
-          <TouchableOpacity activeOpacity={0.8} style={styles.pictureRow}>
-            <CheckerPlaceholder size={100} circle />
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => setPickerTarget('profile')}
+            style={styles.pictureRow}
+          >
+            {selectedAvatar ? (
+              <Image
+                source={selectedAvatar.image}
+                style={styles.avatarPreview}
+                resizeMode="cover"
+              />
+            ) : (
+              <CheckerPlaceholder size={100} circle />
+            )}
             <Text style={styles.pictureLabel}>Select Profile Picture</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity activeOpacity={0.8} style={styles.pictureRow}>
-            <CheckerPlaceholder size={100} />
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => setPickerTarget('bio')}
+            style={styles.pictureRow}
+          >
+            {selectedBioPicture ? (
+              <Image
+                source={selectedBioPicture.image}
+                style={styles.bioPreview}
+                resizeMode="cover"
+              />
+            ) : (
+              <CheckerPlaceholder size={100} />
+            )}
             <Text style={styles.pictureLabel}>Select Bio Picture</Text>
           </TouchableOpacity>
 
           <LabeledInput
             placeholder="Bio"
+            multiline
             value={bio}
             onChangeText={setBio}
+            onFocus={() => {
+              setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
+            }}
+            onContentSizeChange={() => {
+              scrollRef.current?.scrollToEnd({ animated: false });
+            }}
           />
         </ScrollView>
 
@@ -64,7 +114,28 @@ export function Onboarding4Screen({ navigation }: Props) {
           <PrimaryButton label="Back" onPress={() => navigation.goBack()} />
           <PrimaryButton label="Next" onPress={handleFinish} />
         </View>
-      </View>
+        </View>
+      </TouchableWithoutFeedback>
+
+      <ProfilePictureModal
+        visible={pickerTarget !== null}
+        title={
+          pickerTarget === 'bio'
+            ? 'Select Bio Picture'
+            : 'Select Profile Picture'
+        }
+        selectedId={
+          pickerTarget === 'bio' ? user.bioPictureId : user.avatarId
+        }
+        onSelect={(id) => {
+          if (pickerTarget === 'bio') {
+            updateUser({ bioPictureId: id });
+          } else {
+            updateUser({ avatarId: id });
+          }
+        }}
+        onClose={() => setPickerTarget(null)}
+      />
     </ScreenBackground>
   );
 }
@@ -80,7 +151,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingTop: 32,
     gap: 20,
-    paddingBottom: 24,
+    paddingBottom: 44,
   },
   heading: {
     fontSize: theme.typography.lg,
@@ -93,6 +164,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 24,
+  },
+  avatarPreview: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 1,
+    borderColor: '#565656',
+  },
+  bioPreview: {
+    width: 100,
+    height: 100,
+    borderWidth: 1,
+    borderColor: '#565656',
   },
   pictureLabel: {
     fontSize: theme.typography.lg,
