@@ -56,6 +56,8 @@ export function CreateJobListingScreen({ navigation }: Props) {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
       >
         <TouchableOpacity
           activeOpacity={0.8}

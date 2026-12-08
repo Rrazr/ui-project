@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -24,10 +25,15 @@ export function LabeledInput({
   onContentSizeChange,
   ...rest
 }: LabeledInputProps) {
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+
   return (
     <View style={[styles.wrapper, containerStyle]}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
-      <View style={[styles.inputBox, rest.multiline && styles.multilineBox]}>
+      <Pressable
+        onPress={() => inputRef.current?.focus()}
+        style={[styles.inputBox, rest.multiline && styles.multilineBox]}
+      >
         {iconName ? (
           <Ionicons
             name={iconName}
@@ -37,6 +43,7 @@ export function LabeledInput({
           />
         ) : null}
         <TextInput
+          ref={inputRef}
           placeholderTextColor={theme.colors.textSecondary}
           scrollEnabled={rest.multiline ? false : rest.scrollEnabled}
           onContentSizeChange={onContentSizeChange}
@@ -46,7 +53,7 @@ export function LabeledInput({
           ]}
           {...rest}
         />
-      </View>
+      </Pressable>
     </View>
   );
 }
@@ -83,6 +90,8 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    alignSelf: 'stretch',
+    paddingVertical: 12,
     color: theme.colors.textPrimary,
     fontSize: theme.typography.sm,
     letterSpacing: 0.3,

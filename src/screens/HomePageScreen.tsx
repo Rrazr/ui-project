@@ -25,13 +25,16 @@ export function HomePageScreen() {
   const filteredPosts = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return posts;
-    return posts.filter(
-      (p) =>
-        p.authorName.toLowerCase().includes(q) ||
+    return posts.filter((p) => {
+      const displayName =
+        p.authorId === 'me' ? user.name || p.authorName : p.authorName;
+      return (
+        displayName.toLowerCase().includes(q) ||
         p.authorTagline.toLowerCase().includes(q) ||
         p.content.toLowerCase().includes(q)
-    );
-  }, [posts, query]);
+      );
+    });
+  }, [posts, query, user.name]);
 
   const handleCreatePress = () => {
     if (user.role === 'employer') {
@@ -44,10 +47,12 @@ export function HomePageScreen() {
   const openProfile = (post: SocialPost) => {
     const resolvedAvatar =
       post.authorId === 'me' ? userAvatarImage : post.avatarImage;
+    const resolvedName =
+      post.authorId === 'me' ? user.name || post.authorName : post.authorName;
     navigation.navigate('ProfileView', {
       profile: {
         id: post.authorId,
-        name: post.authorName,
+        name: resolvedName,
         catchphrase: post.authorTagline,
         bio: post.content,
         avatarEmoji: post.avatarEmoji,
@@ -82,9 +87,15 @@ export function HomePageScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => {
           const avatarSource =
             item.authorId === 'me' ? userAvatarImage : item.avatarImage;
+          const displayName =
+            item.authorId === 'me'
+              ? user.name || item.authorName
+              : item.authorName;
           return (
           <View style={styles.postBlock}>
             <TouchableOpacity
@@ -98,7 +109,7 @@ export function HomePageScreen() {
                 <View style={styles.avatarPlaceholder} />
               )}
               <View style={styles.authorCol}>
-                <Text style={styles.authorName}>{item.authorName}</Text>
+                <Text style={styles.authorName}>{displayName}</Text>
                 <Text style={styles.authorTagline}>{item.authorTagline}</Text>
               </View>
             </TouchableOpacity>
@@ -138,6 +149,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   searchInput: {
+    flex: 1,
+    width: '100%',
     color: theme.colors.textPrimary,
     fontSize: theme.typography.sm,
   },

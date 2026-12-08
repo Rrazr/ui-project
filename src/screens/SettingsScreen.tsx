@@ -20,8 +20,17 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Settings'>;
 
 export function SettingsScreen({ navigation }: Props) {
   const { user, updateUser, signOut } = useAppState();
+  const [editingUsername, setEditingUsername] = useState(false);
+  const [usernameInput, setUsernameInput] = useState(user.name);
   const [editingEmail, setEditingEmail] = useState(false);
   const [emailInput, setEmailInput] = useState(user.email);
+
+  const handleSaveUsername = () => {
+    if (editingUsername && usernameInput.trim()) {
+      updateUser({ name: usernameInput.trim() });
+    }
+    setEditingUsername(!editingUsername);
+  };
 
   const handleSaveEmail = () => {
     if (editingEmail && emailInput.trim()) {
@@ -48,7 +57,27 @@ export function SettingsScreen({ navigation }: Props) {
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
       >
+        <View style={styles.block}>
+          <Text style={styles.label}>Username:</Text>
+          {editingUsername ? (
+            <LabeledInput
+              value={usernameInput}
+              onChangeText={setUsernameInput}
+              autoCapitalize="none"
+            />
+          ) : (
+            <Text style={styles.value}>{user.name || 'Not set'}</Text>
+          )}
+          <PrimaryButton
+            label={editingUsername ? 'Save Username' : 'Update Username'}
+            onPress={handleSaveUsername}
+            style={styles.inlineBtn}
+          />
+        </View>
+
         <View style={styles.block}>
           <Text style={styles.label}>Email:</Text>
           {editingEmail ? (
