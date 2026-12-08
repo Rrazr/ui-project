@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Alert,
   ScrollView,
@@ -12,6 +12,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { LabeledInput } from '../components/LabeledInput';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { useKeyboardClearance } from '../hooks/useKeyboardClearance';
+import { guardKeyboardPress } from '../utils/keyboardGuard';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
 import { RootStackParamList } from '../types';
@@ -24,6 +26,9 @@ export function SettingsScreen({ navigation }: Props) {
   const [usernameInput, setUsernameInput] = useState(user.name);
   const [editingEmail, setEditingEmail] = useState(false);
   const [emailInput, setEmailInput] = useState(user.email);
+  const { scrollRef, onScroll, ensureClearance } = useKeyboardClearance();
+  const usernameRef = useRef<React.ComponentRef<typeof View>>(null);
+  const emailRef = useRef<React.ComponentRef<typeof View>>(null);
 
   const handleSaveUsername = () => {
     if (editingUsername && usernameInput.trim()) {
@@ -55,18 +60,23 @@ export function SettingsScreen({ navigation }: Props) {
       </View>
 
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={styles.content}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
+        automaticallyAdjustKeyboardInsets
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.block}>
+        <View ref={usernameRef} collapsable={false} style={styles.block}>
           <Text style={styles.label}>Username:</Text>
           {editingUsername ? (
             <LabeledInput
               value={usernameInput}
               onChangeText={setUsernameInput}
               autoCapitalize="none"
+              onFocus={() => ensureClearance(usernameRef)}
             />
           ) : (
             <Text style={styles.value}>{user.name || 'Not set'}</Text>
@@ -78,7 +88,7 @@ export function SettingsScreen({ navigation }: Props) {
           />
         </View>
 
-        <View style={styles.block}>
+        <View ref={emailRef} collapsable={false} style={styles.block}>
           <Text style={styles.label}>Email:</Text>
           {editingEmail ? (
             <LabeledInput
@@ -86,6 +96,7 @@ export function SettingsScreen({ navigation }: Props) {
               onChangeText={setEmailInput}
               keyboardType="email-address"
               autoCapitalize="none"
+              onFocus={() => ensureClearance(emailRef)}
             />
           ) : (
             <Text style={styles.value}>{user.email || 'ExampleEmail@email.com'}</Text>
@@ -111,7 +122,9 @@ export function SettingsScreen({ navigation }: Props) {
 
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => updateUser({ darkMode: !user.darkMode })}
+          onPress={guardKeyboardPress(() =>
+            updateUser({ darkMode: !user.darkMode })
+          )}
           style={styles.checkRow}
         >
           <View
@@ -129,7 +142,9 @@ export function SettingsScreen({ navigation }: Props) {
 
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => updateUser({ notifications: !user.notifications })}
+          onPress={guardKeyboardPress(() =>
+            updateUser({ notifications: !user.notifications })
+          )}
           style={styles.checkRow}
         >
           <View
@@ -173,7 +188,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 46,
     paddingTop: 28,
-    paddingBottom: 24,
+    paddingBottom: 40,
     gap: 32,
   },
   block: {

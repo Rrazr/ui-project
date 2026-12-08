@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { OnboardingDots } from '../components/OnboardingDots';
 import { LabeledInput } from '../components/LabeledInput';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { useKeyboardClearance } from '../hooks/useKeyboardClearance';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
 import { RootStackParamList } from '../types';
@@ -16,6 +17,10 @@ export function Onboarding1Screen({ navigation }: Props) {
   const [email, setEmail] = useState(user.email || '');
   const [username, setUsername] = useState(user.name || '');
   const [password, setPassword] = useState(user.password || '');
+  const { scrollRef, onScroll, ensureClearance } = useKeyboardClearance();
+  const usernameRef = useRef<React.ComponentRef<typeof View>>(null);
+  const emailRef = useRef<React.ComponentRef<typeof View>>(null);
+  const passwordRef = useRef<React.ComponentRef<typeof View>>(null);
 
   const handleNext = () => {
     updateUser({
@@ -34,34 +39,52 @@ export function Onboarding1Screen({ navigation }: Props) {
           <Text style={styles.heading}>Your Information</Text>
         </View>
 
-        <View style={styles.form}>
-          <LabeledInput
-            label="Username"
-            iconName="person-outline"
-            placeholder="Enter your username"
-            autoCapitalize="none"
-            value={username}
-            onChangeText={setUsername}
-          />
-          <LabeledInput
-            label="Email"
-            iconName="person-outline"
-            placeholder="Enter your email"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            containerStyle={styles.emailSpacing}
-            value={email}
-            onChangeText={setEmail}
-          />
-          <LabeledInput
-            label="Password"
-            iconName="person-outline"
-            placeholder="Enter your password"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
-        </View>
+        <ScrollView
+          ref={scrollRef}
+          style={styles.scroll}
+          contentContainerStyle={styles.form}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+          automaticallyAdjustKeyboardInsets
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
+        >
+          <View ref={usernameRef} collapsable={false}>
+            <LabeledInput
+              label="Username"
+              iconName="person-outline"
+              placeholder="Enter your username"
+              autoCapitalize="none"
+              value={username}
+              onChangeText={setUsername}
+              onFocus={() => ensureClearance(usernameRef)}
+            />
+          </View>
+          <View ref={emailRef} collapsable={false} style={styles.emailSpacing}>
+            <LabeledInput
+              label="Email"
+              iconName="person-outline"
+              placeholder="Enter your email"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              value={email}
+              onChangeText={setEmail}
+              onFocus={() => ensureClearance(emailRef)}
+            />
+          </View>
+          <View ref={passwordRef} collapsable={false}>
+            <LabeledInput
+              label="Password"
+              iconName="person-outline"
+              placeholder="Enter your password"
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+              onFocus={() => ensureClearance(passwordRef)}
+            />
+          </View>
+        </ScrollView>
 
         <View style={styles.navRow}>
           <PrimaryButton label="Back" onPress={() => navigation.goBack()} />
@@ -90,11 +113,17 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: theme.colors.textPrimary,
   },
-  form: {
+  scroll: {
+    flex: 1,
     width: '100%',
     maxWidth: 303,
+  },
+  form: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    width: '100%',
     gap: 16,
-    marginBottom: 40,
+    paddingBottom: 130,
   },
   emailSpacing: {
     marginTop: 40,

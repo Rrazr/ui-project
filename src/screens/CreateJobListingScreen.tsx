@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Image,
   ScrollView,
@@ -13,6 +13,8 @@ import { CheckerPlaceholder } from '../components/CheckerPlaceholder';
 import { LabeledInput } from '../components/LabeledInput';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ProfilePictureModal } from '../components/ProfilePictureModal';
+import { useKeyboardClearance } from '../hooks/useKeyboardClearance';
+import { guardKeyboardPress } from '../utils/keyboardGuard';
 import { PROFILE_AVATAR_OPTIONS } from '../mockData';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
@@ -28,6 +30,11 @@ export function CreateJobListingScreen({ navigation }: Props) {
   const [requirements, setRequirements] = useState('');
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
   const [pickerVisible, setPickerVisible] = useState(false);
+  const { scrollRef, onScroll, ensureClearance } = useKeyboardClearance();
+  const titleRef = useRef<React.ComponentRef<typeof View>>(null);
+  const typeRef = useRef<React.ComponentRef<typeof View>>(null);
+  const descRef = useRef<React.ComponentRef<typeof View>>(null);
+  const reqRef = useRef<React.ComponentRef<typeof View>>(null);
 
   const selectedImage = PROFILE_AVATAR_OPTIONS.find(
     (a) => a.id === selectedImageId
@@ -54,14 +61,18 @@ export function CreateJobListingScreen({ navigation }: Props) {
       </View>
 
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={styles.scrollContent}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
+        automaticallyAdjustKeyboardInsets
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
       >
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => setPickerVisible(true)}
+          onPress={guardKeyboardPress(() => setPickerVisible(true))}
           style={styles.pictureRow}
         >
           {selectedImage ? (
@@ -76,28 +87,40 @@ export function CreateJobListingScreen({ navigation }: Props) {
           <Text style={styles.pictureLabel}>Select Job Picture</Text>
         </TouchableOpacity>
 
-        <LabeledInput
-          placeholder="Job name"
-          value={title}
-          onChangeText={setTitle}
-        />
-        <LabeledInput
-          placeholder="Job type"
-          value={jobType}
-          onChangeText={setJobType}
-        />
-        <LabeledInput
-          placeholder="Job description"
-          multiline
-          value={description}
-          onChangeText={setDescription}
-        />
-        <LabeledInput
-          placeholder="Job requirements"
-          multiline
-          value={requirements}
-          onChangeText={setRequirements}
-        />
+        <View ref={titleRef} collapsable={false}>
+          <LabeledInput
+            placeholder="Job name"
+            value={title}
+            onChangeText={setTitle}
+            onFocus={() => ensureClearance(titleRef)}
+          />
+        </View>
+        <View ref={typeRef} collapsable={false}>
+          <LabeledInput
+            placeholder="Job type"
+            value={jobType}
+            onChangeText={setJobType}
+            onFocus={() => ensureClearance(typeRef)}
+          />
+        </View>
+        <View ref={descRef} collapsable={false}>
+          <LabeledInput
+            placeholder="Job description"
+            multiline
+            value={description}
+            onChangeText={setDescription}
+            onFocus={() => ensureClearance(descRef)}
+          />
+        </View>
+        <View ref={reqRef} collapsable={false}>
+          <LabeledInput
+            placeholder="Job requirements"
+            multiline
+            value={requirements}
+            onChangeText={setRequirements}
+            onFocus={() => ensureClearance(reqRef)}
+          />
+        </View>
 
         <PrimaryButton
           label="Submit Job"

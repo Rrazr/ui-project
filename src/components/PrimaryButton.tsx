@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Keyboard,
   StyleSheet,
   Text,
   TextStyle,
@@ -29,7 +30,13 @@ export function PrimaryButton({
     <TouchableOpacity
       activeOpacity={0.8}
       disabled={disabled}
-      onPress={onPress}
+      onPress={() => {
+        if (Keyboard.isVisible()) {
+          Keyboard.dismiss();
+          return;
+        }
+        onPress();
+      }}
       style={[
         styles.base,
         variant === 'primary' && styles.primary,

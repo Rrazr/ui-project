@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Platform,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -10,6 +9,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { LabeledInput } from '../components/LabeledInput';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { useKeyboardClearance } from '../hooks/useKeyboardClearance';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
 import { RootStackParamList } from '../types';
@@ -20,6 +20,9 @@ export function LoginScreen({ navigation }: Props) {
   const { user, updateUser } = useAppState();
   const [email, setEmail] = useState(user.email || '');
   const [password, setPassword] = useState(user.password || '');
+  const { scrollRef, onScroll, ensureClearance } = useKeyboardClearance();
+  const emailRef = useRef<React.ComponentRef<typeof View>>(null);
+  const passwordRef = useRef<React.ComponentRef<typeof View>>(null);
 
   const handleLogin = () => {
     if (email.trim() || password) {
@@ -33,33 +36,48 @@ export function LoginScreen({ navigation }: Props) {
 
   return (
     <ScreenBackground>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.container}
-      >
-        <Text style={styles.appTitle}>APP</Text>
+      <View style={styles.container}>
+        <ScrollView
+          ref={scrollRef}
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+          automaticallyAdjustKeyboardInsets
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
+        >
+          <Text style={styles.appTitle}>APP</Text>
 
-        <View style={styles.form}>
-          <LabeledInput
-            label="Email"
-            iconName="person-outline"
-            placeholder="Enter your email"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            value={email}
-            onChangeText={setEmail}
-          />
-          <LabeledInput
-            label="Password"
-            iconName="person-outline"
-            placeholder="Enter your password"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
-        </View>
+          <View style={styles.form}>
+            <View ref={emailRef} collapsable={false}>
+              <LabeledInput
+                label="Email"
+                iconName="person-outline"
+                placeholder="Enter your email"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                value={email}
+                onChangeText={setEmail}
+                onFocus={() => ensureClearance(emailRef)}
+              />
+            </View>
+            <View ref={passwordRef} collapsable={false}>
+              <LabeledInput
+                label="Password"
+                iconName="person-outline"
+                placeholder="Enter your password"
+                secureTextEntry
+                value={password}
+                onChangeText={setPassword}
+                onFocus={() => ensureClearance(passwordRef)}
+              />
+            </View>
+          </View>
 
-        <PrimaryButton label="Login" onPress={handleLogin} />
+          <PrimaryButton label="Login" onPress={handleLogin} />
+        </ScrollView>
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>Don’t have an account?</Text>
@@ -68,7 +86,7 @@ export function LoginScreen({ navigation }: Props) {
             onPress={() => navigation.navigate('Onboarding1')}
           />
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </ScreenBackground>
   );
 }
@@ -77,9 +95,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'flex-start',
+  },
+  scroll: {
+    width: '100%',
+  },
+  scrollContent: {
+    alignItems: 'center',
     paddingHorizontal: 36,
     paddingTop: 48,
+    paddingBottom: 36,
     gap: 56,
   },
   appTitle: {

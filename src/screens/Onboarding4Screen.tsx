@@ -16,6 +16,7 @@ import { CheckerPlaceholder } from '../components/CheckerPlaceholder';
 import { LabeledInput } from '../components/LabeledInput';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ProfilePictureModal } from '../components/ProfilePictureModal';
+import { guardKeyboardPress } from '../utils/keyboardGuard';
 import { PROFILE_AVATAR_OPTIONS } from '../mockData';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
@@ -61,7 +62,7 @@ export function Onboarding4Screen({ navigation }: Props) {
 
           <TouchableOpacity
             activeOpacity={0.8}
-            onPress={() => setPickerTarget('profile')}
+            onPress={guardKeyboardPress(() => setPickerTarget('profile'))}
             style={styles.pictureRow}
           >
             {userAvatarImage ? (
@@ -78,7 +79,7 @@ export function Onboarding4Screen({ navigation }: Props) {
 
           <TouchableOpacity
             activeOpacity={0.8}
-            onPress={() => setPickerTarget('bio')}
+            onPress={guardKeyboardPress(() => setPickerTarget('bio'))}
             style={styles.pictureRow}
           >
             {selectedBioPicture ? (

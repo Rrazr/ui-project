@@ -1,11 +1,20 @@
-import React, { useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { CheckerPlaceholder } from '../components/CheckerPlaceholder';
 import { LabeledInput } from '../components/LabeledInput';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ProfilePictureModal } from '../components/ProfilePictureModal';
+import { useKeyboardClearance } from '../hooks/useKeyboardClearance';
+import { guardKeyboardPress } from '../utils/keyboardGuard';
 import { PROFILE_AVATAR_OPTIONS } from '../mockData';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
@@ -18,6 +27,8 @@ export function CreatePostScreen({ navigation }: Props) {
   const [content, setContent] = useState('');
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
   const [pickerVisible, setPickerVisible] = useState(false);
+  const { scrollRef, onScroll, ensureClearance } = useKeyboardClearance();
+  const postInputRef = useRef<React.ComponentRef<typeof View>>(null);
 
   const selectedImage = PROFILE_AVATAR_OPTIONS.find(
     (a) => a.id === selectedImageId
@@ -38,10 +49,19 @@ export function CreatePostScreen({ navigation }: Props) {
         />
       </View>
 
-      <View style={styles.body}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.body}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+        automaticallyAdjustKeyboardInsets
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+      >
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => setPickerVisible(true)}
+          onPress={guardKeyboardPress(() => setPickerVisible(true))}
           style={styles.photoRow}
         >
           {selectedImage ? (
@@ -56,12 +76,15 @@ export function CreatePostScreen({ navigation }: Props) {
           <Text style={styles.photoText}>Photo (Optional)</Text>
         </TouchableOpacity>
 
-        <LabeledInput
-          placeholder="What do you want to say..."
-          value={content}
-          onChangeText={setContent}
-        />
-      </View>
+        <View ref={postInputRef} collapsable={false}>
+          <LabeledInput
+            placeholder="What do you want to say..."
+            value={content}
+            onChangeText={setContent}
+            onFocus={() => ensureClearance(postInputRef)}
+          />
+        </View>
+      </ScrollView>
 
       <View style={styles.bottomBar}>
         <PrimaryButton
@@ -90,9 +113,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   body: {
-    flex: 1,
     paddingHorizontal: 20,
     paddingTop: 64,
+    paddingBottom: 36,
     gap: 28,
   },
   photoRow: {

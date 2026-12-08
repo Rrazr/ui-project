@@ -12,6 +12,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenBackground } from '../components/ScreenBackground';
+import { guardKeyboardPress } from '../utils/keyboardGuard';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
 import { RootStackParamList, SocialPost } from '../types';
@@ -75,7 +76,7 @@ export function HomePageScreen() {
         </View>
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={handleCreatePress}
+          onPress={guardKeyboardPress(handleCreatePress)}
           style={styles.createButton}
         >
           <Ionicons name="add" size={32} color={theme.colors.textPrimary} />
@@ -100,7 +101,7 @@ export function HomePageScreen() {
           <View style={styles.postBlock}>
             <TouchableOpacity
               activeOpacity={0.75}
-              onPress={() => openProfile(item)}
+              onPress={guardKeyboardPress(() => openProfile(item))}
               style={styles.postHeader}
             >
               {avatarSource ? (

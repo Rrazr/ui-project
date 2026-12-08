@@ -2,8 +2,6 @@ import React, { useRef, useState } from 'react';
 import {
   Image,
   Keyboard,
-  KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -18,6 +16,8 @@ import { ScreenBackground } from '../components/ScreenBackground';
 import { CheckerPlaceholder } from '../components/CheckerPlaceholder';
 import { LabeledInput } from '../components/LabeledInput';
 import { ProfilePictureModal } from '../components/ProfilePictureModal';
+import { useKeyboardClearance } from '../hooks/useKeyboardClearance';
+import { guardKeyboardPress } from '../utils/keyboardGuard';
 import { PROFILE_AVATAR_OPTIONS } from '../mockData';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
@@ -32,7 +32,8 @@ export function PersonalProfileScreen() {
   const [pickerTarget, setPickerTarget] = useState<'profile' | 'bio' | null>(
     null
   );
-  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const { scrollRef, onScroll, ensureClearance } = useKeyboardClearance();
+  const bioRef = useRef<React.ComponentRef<typeof View>>(null);
   const selectedBioPicture = PROFILE_AVATAR_OPTIONS.find(
     (a) => a.id === user.bioPictureId
   );
@@ -40,16 +41,13 @@ export function PersonalProfileScreen() {
   return (
     <ScreenBackground>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={{ flex: 1 }}
-        >
+        <View style={{ flex: 1 }}>
         <View style={styles.header}>
           <View style={styles.headerSpacer} />
           <Text style={styles.title}>Profile</Text>
           <TouchableOpacity
             activeOpacity={0.8}
-            onPress={() => navigation.navigate('Settings')}
+            onPress={guardKeyboardPress(() => navigation.navigate('Settings'))}
             style={styles.settingsBtn}
           >
             <Ionicons name="settings" size={28} color={theme.colors.textPrimary} />
@@ -59,13 +57,15 @@ export function PersonalProfileScreen() {
         <ScrollView
           ref={scrollRef}
           contentContainerStyle={styles.scrollContent}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
         >
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => setPickerTarget('profile')}
+          onPress={guardKeyboardPress(() => setPickerTarget('profile'))}
           style={styles.pictureRow}
         >
           {userAvatarImage ? (
@@ -82,7 +82,7 @@ export function PersonalProfileScreen() {
 
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => setPickerTarget('bio')}
+          onPress={guardKeyboardPress(() => setPickerTarget('bio'))}
           style={styles.pictureRow}
         >
           {selectedBioPicture ? (
@@ -97,18 +97,16 @@ export function PersonalProfileScreen() {
           <Text style={styles.pictureLabel}>Change Bio Picture</Text>
         </TouchableOpacity>
 
-        <LabeledInput
-          placeholder="Bio"
-          multiline
-          value={user.bio}
-          onChangeText={(bio) => updateUser({ bio })}
-          onFocus={() => {
-            setTimeout(() => scrollRef.current?.scrollTo({ y: 210, animated: true }), 120);
-          }}
-          onContentSizeChange={() => {
-            scrollRef.current?.scrollTo({ y: 210, animated: false });
-          }}
-        />
+        <View ref={bioRef} collapsable={false}>
+          <LabeledInput
+            placeholder="Bio"
+            multiline
+            value={user.bio}
+            onChangeText={(bio) => updateUser({ bio })}
+            onFocus={() => ensureClearance(bioRef)}
+            onContentSizeChange={() => ensureClearance(bioRef)}
+          />
+        </View>
 
         <Text style={styles.sectionTitle}>Skills</Text>
         <View style={styles.skillsGrid}>
@@ -125,7 +123,7 @@ export function PersonalProfileScreen() {
           })}
         </View>
         </ScrollView>
-        </KeyboardAvoidingView>
+        </View>
       </TouchableWithoutFeedback>
 
       <ProfilePictureModal

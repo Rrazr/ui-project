@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import {
   Image,
+  Keyboard,
   LayoutChangeEvent,
   StyleSheet,
   TouchableOpacity,
@@ -130,6 +131,10 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
           const isFocused = state.index === index;
 
           const onPress = () => {
+            if (Keyboard.isVisible()) {
+              Keyboard.dismiss();
+              return;
+            }
             const event = navigation.emit({
               type: 'tabPress',
               target: route.key,

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   FlatList,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -11,10 +12,12 @@ import {
   View,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { CheckerPlaceholder } from '../components/CheckerPlaceholder';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { guardKeyboardPress } from '../utils/keyboardGuard';
 import { useAppState } from '../storage/AppStateContext';
 import { theme } from '../theme';
 import { RootStackParamList } from '../types';
@@ -25,6 +28,23 @@ export function MessageChatScreen({ navigation, route }: Props) {
   const { threadId } = route.params;
   const { threads, sendMessage } = useAppState();
   const [draft, setDraft] = useState('');
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const insets = useSafeAreaInsets();
+
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent =
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSub = Keyboard.addListener(showEvent, () => setKeyboardOpen(true));
+    const hideSub = Keyboard.addListener(hideEvent, () =>
+      setKeyboardOpen(false)
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const thread = threads.find((t) => t.id === threadId);
 
@@ -50,7 +70,8 @@ export function MessageChatScreen({ navigation, route }: Props) {
   return (
     <ScreenBackground>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={insets.top}
         style={styles.flex}
       >
         <View style={styles.headerBlock}>
@@ -59,7 +80,7 @@ export function MessageChatScreen({ navigation, route }: Props) {
           </View>
           <TouchableOpacity
             activeOpacity={0.8}
-            onPress={() =>
+            onPress={guardKeyboardPress(() =>
               navigation.navigate('ProfileView', {
                 profile: {
                   id: thread.participantId,
@@ -70,7 +91,7 @@ export function MessageChatScreen({ navigation, route }: Props) {
                   avatarImage: thread.avatarImage,
                 },
               })
-            }
+            )}
             style={styles.centerProfile}
           >
             {thread.avatarImage ? (
@@ -107,10 +128,15 @@ export function MessageChatScreen({ navigation, route }: Props) {
           )}
         />
 
-        <View style={styles.inputBar}>
+        <View
+          style={[
+            styles.inputBar,
+            { paddingBottom: keyboardOpen ? 20 : Math.max(insets.bottom, 16) },
+          ]}
+        >
           <TouchableOpacity
             activeOpacity={0.8}
-            onPress={handleSend}
+            onPress={guardKeyboardPress(handleSend)}
             style={styles.plusBtn}
           >
             <Ionicons name="add" size={30} color={theme.colors.textPrimary} />
