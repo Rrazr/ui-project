@@ -84,7 +84,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const persist = (updater: (prev: PersistedState) => PersistedState) => {
-    setState((prev) => updater(prev));
+    setState((prev) => {
+      const next = updater(prev);
+      AsyncStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ username: next.user.name })
+      ).catch(() => {});
+      return next;
+    });
   };
 
   const updateUser = (patch: Partial<UserProfile>) => {

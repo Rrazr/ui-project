@@ -80,7 +80,7 @@ export const PROFILE_AVATAR_OPTIONS = [
 export const DEFAULT_USER: UserProfile = {
   email: '',
   password: '',
-  name: 'Vector Vance',
+  name: '',
   catchphrase: 'Available for nefarious deeds',
   bio: '',
   avatarId: null,

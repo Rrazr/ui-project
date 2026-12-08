@@ -14,11 +14,13 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding1'>;
 export function Onboarding1Screen({ navigation }: Props) {
   const { user, updateUser } = useAppState();
   const [email, setEmail] = useState(user.email || '');
+  const [username, setUsername] = useState(user.name || '');
   const [password, setPassword] = useState(user.password || '');
 
   const handleNext = () => {
     updateUser({
       email: email.trim() || user.email,
+      name: username.trim() || user.name,
       password: password || user.password,
     });
     navigation.navigate('Onboarding2');
@@ -34,11 +36,20 @@ export function Onboarding1Screen({ navigation }: Props) {
 
         <View style={styles.form}>
           <LabeledInput
+            label="Username"
+            iconName="person-outline"
+            placeholder="Enter your username"
+            autoCapitalize="none"
+            value={username}
+            onChangeText={setUsername}
+          />
+          <LabeledInput
             label="Email"
             iconName="person-outline"
             placeholder="Enter your email"
             keyboardType="email-address"
             autoCapitalize="none"
+            containerStyle={styles.emailSpacing}
             value={email}
             onChangeText={setEmail}
           />
@@ -72,7 +83,7 @@ const styles = StyleSheet.create({
   },
   topSection: {
     alignItems: 'center',
-    gap: 44,
+    gap: 32,
   },
   heading: {
     fontSize: theme.typography.lg,
@@ -83,7 +94,10 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 303,
     gap: 16,
-    marginBottom: 80,
+    marginBottom: 40,
+  },
+  emailSpacing: {
+    marginTop: 40,
   },
   navRow: {
     width: '100%',
