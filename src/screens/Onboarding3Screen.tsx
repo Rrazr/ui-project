@@ -12,9 +12,14 @@ import { RootStackParamList } from '../types';
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding3'>;
 
 const PREFERENCES = ['Full Time', 'Part Time', 'Daddy Issues'];
+const EMPLOYER_PREFERENCES = Array.from(
+  new Set([...PREFERENCES, ...ONBOARDING_SKILLS])
+);
 
 export function Onboarding3Screen({ navigation }: Props) {
   const { user, togglePreference, toggleSkill } = useAppState();
+  const isEmployer = user.role === 'employer';
+  const preferenceItems = isEmployer ? EMPLOYER_PREFERENCES : PREFERENCES;
 
   return (
     <ScreenBackground>
@@ -27,7 +32,7 @@ export function Onboarding3Screen({ navigation }: Props) {
         >
           <Text style={styles.sectionTitle}>Your Preferences</Text>
           <View style={styles.chipGrid}>
-            {PREFERENCES.map((pref) => {
+            {preferenceItems.map((pref) => {
               const selected = user.preferences.includes(pref);
               return (
                 <TouchableOpacity
@@ -41,23 +46,27 @@ export function Onboarding3Screen({ navigation }: Props) {
             })}
           </View>
 
-          <Text style={[styles.sectionTitle, styles.skillsHeader]}>
-            Your Skills
-          </Text>
-          <View style={styles.chipGrid}>
-            {ONBOARDING_SKILLS.map((skill) => {
-              const selected = user.skills.includes(skill);
-              return (
-                <TouchableOpacity
-                  key={skill}
-                  onPress={() => toggleSkill(skill)}
-                  style={[styles.chip, selected && styles.chipSelected]}
-                >
-                  <Text style={styles.chipText}>{skill}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          {!isEmployer ? (
+            <>
+              <Text style={[styles.sectionTitle, styles.skillsHeader]}>
+                Your Skills
+              </Text>
+              <View style={styles.chipGrid}>
+                {ONBOARDING_SKILLS.map((skill) => {
+                  const selected = user.skills.includes(skill);
+                  return (
+                    <TouchableOpacity
+                      key={skill}
+                      onPress={() => toggleSkill(skill)}
+                      style={[styles.chip, selected && styles.chipSelected]}
+                    >
+                      <Text style={styles.chipText}>{skill}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </>
+          ) : null}
         </ScrollView>
 
         <View style={styles.navRow}>

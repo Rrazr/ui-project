@@ -155,14 +155,18 @@ function SwipeCard({ card, isTop, onSwipe, onPressHeader }: SwipeCardProps) {
           </TouchableOpacity>
         </Animated.View>
 
-        <Animated.View style={[styles.stamp, styles.likeStamp, likeStampStyle]}>
-          <Text style={[styles.stampText, { color: '#4CAF50' }]}>MATCH</Text>
-        </Animated.View>
-        <Animated.View style={[styles.stamp, styles.nopeStamp, nopeStampStyle]}>
-          <Text style={[styles.stampText, { color: theme.colors.primary }]}>
-            PASS
-          </Text>
-        </Animated.View>
+        <View pointerEvents="none" style={styles.stampOverlay}>
+          <Animated.View style={[styles.stamp, styles.likeStamp, likeStampStyle]}>
+            <Text style={[styles.stampText, { color: '#4CAF50' }]}>MATCH</Text>
+          </Animated.View>
+        </View>
+        <View pointerEvents="none" style={styles.stampOverlay}>
+          <Animated.View style={[styles.stamp, styles.nopeStamp, nopeStampStyle]}>
+            <Text style={[styles.stampText, { color: theme.colors.primary }]}>
+              PASS
+            </Text>
+          </Animated.View>
+        </View>
       </Animated.View>
     </GestureDetector>
   );
@@ -275,29 +279,32 @@ const styles = StyleSheet.create({
     color: theme.colors.textPrimary,
     fontWeight: '400',
   },
-  stamp: {
+  stampOverlay: {
     position: 'absolute',
-    top: 145,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderWidth: 3,
-    borderRadius: 8,
+    inset: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
     zIndex: 10,
   },
+  stamp: {
+    paddingHorizontal: 26,
+    paddingVertical: 12,
+    borderWidth: 5,
+    borderRadius: 12,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+  },
   likeStamp: {
-    left: 20,
     borderColor: '#4CAF50',
-    transform: [{ rotate: '-15deg' }],
+    transform: [{ translateX: -50 }, { rotate: '-15deg' }],
   },
   nopeStamp: {
-    right: 20,
     borderColor: theme.colors.primary,
-    transform: [{ rotate: '15deg' }],
+    transform: [{ translateX: 50 }, { rotate: '15deg' }],
   },
   stampText: {
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: 2,
+    fontSize: 44,
+    fontWeight: '900',
+    letterSpacing: 4,
   },
   emptyBox: {
     flex: 1,

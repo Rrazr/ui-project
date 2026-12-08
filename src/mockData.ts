@@ -318,7 +318,7 @@ export const INITIAL_THREADS: ChatThread[] = [
   },
   {
     id: 'thread-2',
-    participantId: 'jeff',
+    participantId: 'hench-1',
     participantName: 'Jeff',
     participantTagline: 'Big Boy',
     avatarEmoji: '🦍',
@@ -360,7 +360,7 @@ export const INITIAL_THREADS: ChatThread[] = [
   },
   {
     id: 'thread-4',
-    participantId: 'getaway-gary',
+    participantId: 'hench-2',
     participantName: 'Getaway Gary',
     participantTagline: 'Best driver in Gotham',
     avatarEmoji: '🚗',

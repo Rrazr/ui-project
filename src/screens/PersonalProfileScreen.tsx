@@ -108,19 +108,30 @@ export function PersonalProfileScreen() {
           />
         </View>
 
-        <Text style={styles.sectionTitle}>Skills</Text>
+        <Text style={styles.sectionTitle}>
+          {user.role === 'employer' ? 'Preferences' : 'Skills'}
+        </Text>
         <View style={styles.skillsGrid}>
-          {(user.skills.length > 0 ? user.skills : PROFILE_SKILLS).map((skill) => {
-            const selected = user.skills.includes(skill);
-            return (
-              <View
-                key={skill}
-                style={[styles.skillChip, selected && styles.skillChipSelected]}
-              >
-                <Text style={styles.skillText}>{skill}</Text>
-              </View>
-            );
-          })}
+          {(() => {
+            const activeList =
+              user.role === 'employer' ? user.preferences : user.skills;
+            const displayList =
+              activeList.length > 0 ? activeList : PROFILE_SKILLS;
+            return displayList.map((item) => {
+              const selected = activeList.includes(item);
+              return (
+                <View
+                  key={item}
+                  style={[
+                    styles.skillChip,
+                    selected && styles.skillChipSelected,
+                  ]}
+                >
+                  <Text style={styles.skillText}>{item}</Text>
+                </View>
+              );
+            });
+          })()}
         </View>
         </ScrollView>
         </View>
@@ -220,11 +231,11 @@ const styles = StyleSheet.create({
   },
   skillChip: {
     width: '47%',
+    height: 68,
     backgroundColor: theme.colors.background,
     borderRadius: 10,
     borderWidth: 2,
     borderColor: theme.colors.primary,
-    paddingVertical: 12,
     paddingHorizontal: 10,
     alignItems: 'center',
     justifyContent: 'center',
@@ -235,5 +246,6 @@ const styles = StyleSheet.create({
   skillText: {
     color: theme.colors.textPrimary,
     fontSize: theme.typography.lg,
+    textAlign: 'center',
   },
 });

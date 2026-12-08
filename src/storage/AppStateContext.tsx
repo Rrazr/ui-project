@@ -218,8 +218,20 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
       let threads = prev.threads;
       if (direction === 'right' && targetName) {
-        const already = prev.threads.some((t) => t.participantId === targetId);
-        if (!already) {
+        const existingIndex = prev.threads.findIndex(
+          (t) => t.participantId === targetId || t.participantName === targetName
+        );
+        if (existingIndex !== -1) {
+          const existing = prev.threads[existingIndex];
+          const updatedThread: ChatThread = {
+            ...existing,
+            avatarImage: existing.avatarImage || avatarImage,
+          };
+          threads = [
+            updatedThread,
+            ...prev.threads.filter((_, idx) => idx !== existingIndex),
+          ];
+        } else {
           threads = [
             {
               id: `thread-${Date.now()}`,
@@ -259,27 +271,28 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const sendMessage = (threadId: string, text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
-    persist((prev) => ({
-      ...prev,
-      threads: prev.threads.map((t) =>
-        t.id === threadId
-          ? {
-              ...t,
-              lastMessage: trimmed,
-              timeAgo: 'Just now',
-              messages: [
-                ...t.messages,
-                {
-                  id: `msg-${Date.now()}`,
-                  sender: 'me',
-                  text: trimmed,
-                  time: 'Now',
-                },
-              ],
-            }
-          : t
-      ),
-    }));
+    persist((prev) => {
+      const target = prev.threads.find((t) => t.id === threadId);
+      if (!target) return prev;
+      const updated: ChatThread = {
+        ...target,
+        lastMessage: trimmed,
+        timeAgo: 'Just now',
+        messages: [
+          ...target.messages,
+          {
+            id: `msg-${Date.now()}`,
+            sender: 'me',
+            text: trimmed,
+            time: 'Now',
+          },
+        ],
+      };
+      return {
+        ...prev,
+        threads: [updated, ...prev.threads.filter((t) => t.id !== threadId)],
+      };
+    });
   };
 
   const signOut = () => {
