@@ -19,7 +19,7 @@ export function CheckerPlaceholder({
         {
           width: size,
           height: size,
-          borderRadius: circle ? size / 2 : 0,
+          borderRadius: circle ? size / 2 : 10,
         },
         style,
       ]}

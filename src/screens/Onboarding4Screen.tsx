@@ -25,7 +25,7 @@ import { RootStackParamList } from '../types';
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding4'>;
 
 export function Onboarding4Screen({ navigation }: Props) {
-  const { user, userAvatarImage, updateUser } = useAppState();
+  const { user, userAvatarImage, updateUser, startTutorial } = useAppState();
   const [bio, setBio] = useState(user.bio || '');
   const [pickerTarget, setPickerTarget] = useState<'profile' | 'bio' | null>(
     null
@@ -39,6 +39,7 @@ export function Onboarding4Screen({ navigation }: Props) {
     updateUser({
       bio: bio.trim() || user.bio,
     });
+    startTutorial();
     navigation.reset({
       index: 0,
       routes: [{ name: 'MainTabs' }],
@@ -173,6 +174,7 @@ const styles = StyleSheet.create({
   bioPreview: {
     width: 100,
     height: 100,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: '#565656',
   },

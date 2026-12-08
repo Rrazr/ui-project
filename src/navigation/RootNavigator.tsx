@@ -2,6 +2,7 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { FloatingTabBar } from '../components/FloatingTabBar';
+import { TutorialOverlay } from '../components/TutorialOverlay';
 import { LoginScreen } from '../screens/LoginScreen';
 import { Onboarding1Screen } from '../screens/Onboarding1Screen';
 import { Onboarding2Screen } from '../screens/Onboarding2Screen';
@@ -24,15 +25,18 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 function MainTabsNavigator() {
   return (
-    <Tab.Navigator
-      tabBar={(props) => <FloatingTabBar {...props} />}
-      screenOptions={{ headerShown: false }}
-    >
-      <Tab.Screen name="HomePage" component={HomePageScreen} />
-      <Tab.Screen name="JobMatch" component={JobMatchScreen} />
-      <Tab.Screen name="Messages" component={MessagesScreen} />
-      <Tab.Screen name="PersonalProfile" component={PersonalProfileScreen} />
-    </Tab.Navigator>
+    <>
+      <Tab.Navigator
+        tabBar={(props) => <FloatingTabBar {...props} />}
+        screenOptions={{ headerShown: false }}
+      >
+        <Tab.Screen name="HomePage" component={HomePageScreen} />
+        <Tab.Screen name="JobMatch" component={JobMatchScreen} />
+        <Tab.Screen name="Messages" component={MessagesScreen} />
+        <Tab.Screen name="PersonalProfile" component={PersonalProfileScreen} />
+      </Tab.Navigator>
+      <TutorialOverlay />
+    </>
   );
 }
 

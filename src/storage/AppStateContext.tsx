@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { ImageSourcePropType } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -43,6 +43,12 @@ const DEFAULT_STATE: PersistedState = {
 interface AppStateContextValue extends PersistedState {
   isHydrated: boolean;
   userAvatarImage: ImageSourcePropType | undefined;
+  tutorialEnabled: boolean;
+  tutorialStep: number;
+  startTutorial: () => void;
+  setTutorialStep: (step: number) => void;
+  disableTutorial: () => void;
+  markTutorialScreenSeen: (screen: string) => boolean;
   updateUser: (patch: Partial<UserProfile>) => void;
   setRole: (role: UserRole) => void;
   toggleSkill: (skill: string) => void;
@@ -67,6 +73,28 @@ const AppStateContext = createContext<AppStateContextValue | undefined>(undefine
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<PersistedState>(DEFAULT_STATE);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [tutorialEnabled, setTutorialEnabled] = useState(false);
+  const [tutorialStep, setTutorialStep] = useState(0);
+  const seenTutorialScreens = useRef<Set<string>>(new Set());
+
+  const startTutorial = () => {
+    seenTutorialScreens.current = new Set(['HomePage']);
+    setTutorialEnabled(true);
+    setTutorialStep(1);
+  };
+
+  const disableTutorial = () => {
+    setTutorialEnabled(false);
+    setTutorialStep(0);
+  };
+
+  const markTutorialScreenSeen = (screen: string) => {
+    if (seenTutorialScreens.current.has(screen)) {
+      return false;
+    }
+    seenTutorialScreens.current.add(screen);
+    return true;
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -268,6 +296,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         ...state,
         isHydrated,
         userAvatarImage,
+        tutorialEnabled,
+        tutorialStep,
+        startTutorial,
+        setTutorialStep,
+        disableTutorial,
+        markTutorialScreenSeen,
         updateUser,
         setRole,
         toggleSkill,

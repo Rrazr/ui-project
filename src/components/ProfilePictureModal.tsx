@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 360,
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.card,
+    borderRadius: theme.radius.card - 4,
     borderWidth: 2,
     borderColor: theme.colors.primary,
     padding: 20,
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: '100%',
     height: '100%',
-    borderRadius: 4,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
