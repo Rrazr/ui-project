@@ -131,14 +131,9 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     letterSpacing: 6,
     color: theme.colors.textPrimary,
-    textShadowColor: 'rgba(178, 0, 0, 0.75)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 12,
   },
   brandTitleAccent: {
     color: theme.colors.primary,
-    textShadowColor: 'rgba(255, 255, 255, 0.25)',
-    textShadowRadius: 8,
   },
   brandDividerRow: {
     flexDirection: 'row',
