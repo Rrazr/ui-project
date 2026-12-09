@@ -31,7 +31,12 @@ export function Onboarding3Screen({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.sectionTitle}>Your Preferences</Text>
-          <View style={styles.chipGrid}>
+          <View
+            style={[
+              styles.chipGrid,
+              isEmployer && styles.employerGridOffset,
+            ]}
+          >
             {preferenceItems.map((pref) => {
               const selected = user.preferences.includes(pref);
               return (
@@ -93,6 +98,9 @@ const styles = StyleSheet.create({
     paddingTop: 32,
     gap: 24,
     paddingBottom: 24,
+  },
+  employerGridOffset: {
+    marginTop: 50,
   },
   sectionTitle: {
     fontSize: theme.typography.lg,

@@ -6,6 +6,7 @@ import {
   View,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { LabeledInput } from '../components/LabeledInput';
 import { PrimaryButton } from '../components/PrimaryButton';
@@ -48,7 +49,18 @@ export function LoginScreen({ navigation }: Props) {
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
         >
-          <Text style={styles.appTitle}>APP</Text>
+          <View style={styles.brandLockup}>
+            <View style={styles.brandWordRow}>
+              <Text style={styles.brandTitle}>VILL</Text>
+              <Text style={[styles.brandTitle, styles.brandTitleAccent]}>IFY</Text>
+            </View>
+            <View style={styles.brandDividerRow}>
+              <View style={styles.brandLine} />
+              <Ionicons name="skull" size={13} color={theme.colors.primary} />
+              <View style={styles.brandLine} />
+            </View>
+            <Text style={styles.brandTagline}>SYNDICATE RECRUITMENT</Text>
+          </View>
 
           <View style={styles.form}>
             <View ref={emailRef} collapsable={false}>
@@ -102,19 +114,56 @@ const styles = StyleSheet.create({
   scrollContent: {
     alignItems: 'center',
     paddingHorizontal: 36,
-    paddingTop: 48,
+    paddingTop: 38,
     paddingBottom: 36,
-    gap: 56,
+    gap: 42,
   },
-  appTitle: {
-    fontSize: theme.typography.lg,
-    fontWeight: '500',
+  brandLockup: {
+    alignItems: 'center',
+    gap: 6,
+  },
+  brandWordRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  brandTitle: {
+    fontSize: 40,
+    fontWeight: '900',
+    letterSpacing: 6,
     color: theme.colors.textPrimary,
+    textShadowColor: 'rgba(178, 0, 0, 0.75)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 12,
+  },
+  brandTitleAccent: {
+    color: theme.colors.primary,
+    textShadowColor: 'rgba(255, 255, 255, 0.25)',
+    textShadowRadius: 8,
+  },
+  brandDividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    width: 170,
+  },
+  brandLine: {
+    flex: 1,
+    height: 1.5,
+    backgroundColor: theme.colors.primary,
+    opacity: 0.85,
+  },
+  brandTagline: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 3.2,
+    color: theme.colors.textSecondary,
+    marginTop: 2,
   },
   form: {
     width: '100%',
     maxWidth: 303,
     gap: 16,
+    marginTop: 48,
   },
   footer: {
     position: 'absolute',

@@ -3,7 +3,7 @@ export const theme = {
     background: '#000000',
     surface: '#1E1E1E',
     surfaceOverlay: 'rgba(0, 0, 0, 0.5)',
-    inputBackground: '#807D7D',
+    inputBackground: '#565656',
     iconButtonBg: '#565656',
     primary: '#B20000',
     primaryPressed: '#8E0000',
