@@ -118,11 +118,11 @@ const styles = StyleSheet.create({
   },
   chip: {
     width: '47%',
+    height: 68,
     backgroundColor: theme.colors.background,
     borderRadius: 10,
     borderWidth: 2,
     borderColor: theme.colors.primary,
-    paddingVertical: 12,
     paddingHorizontal: 10,
     alignItems: 'center',
     justifyContent: 'center',
