@@ -79,9 +79,11 @@ export function CreatePostScreen({ navigation }: Props) {
         <View ref={postInputRef} collapsable={false}>
           <LabeledInput
             placeholder="What do you want to say..."
+            multiline
             value={content}
             onChangeText={setContent}
             onFocus={() => ensureClearance(postInputRef)}
+            onContentSizeChange={() => ensureClearance(postInputRef)}
           />
         </View>
       </ScrollView>
