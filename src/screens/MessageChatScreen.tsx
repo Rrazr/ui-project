@@ -112,6 +112,7 @@ export function MessageChatScreen({ navigation, route }: Props) {
         <FlatList
           data={thread.messages}
           keyExtractor={(item) => item.id}
+          style={styles.flex}
           contentContainerStyle={styles.messagesList}
           showsVerticalScrollIndicator={false}
           keyboardDismissMode="on-drag"

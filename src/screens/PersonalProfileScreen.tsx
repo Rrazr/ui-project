@@ -1,12 +1,10 @@
 import React, { useRef, useState } from 'react';
 import {
   Image,
-  Keyboard,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -40,8 +38,7 @@ export function PersonalProfileScreen() {
 
   return (
     <ScreenBackground>
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-        <View style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
         <View style={styles.header}>
           <View style={styles.headerSpacer} />
           <Text style={styles.title}>Profile</Text>
@@ -134,8 +131,7 @@ export function PersonalProfileScreen() {
           })()}
         </View>
         </ScrollView>
-        </View>
-      </TouchableWithoutFeedback>
+      </View>
 
       <ProfilePictureModal
         visible={pickerTarget !== null}

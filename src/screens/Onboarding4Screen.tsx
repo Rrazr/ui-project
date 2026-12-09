@@ -1,12 +1,10 @@
 import React, { useRef, useState } from 'react';
 import {
   Image,
-  Keyboard,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -48,8 +46,7 @@ export function Onboarding4Screen({ navigation }: Props) {
 
   return (
     <ScreenBackground>
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-        <View style={styles.container}>
+      <View style={styles.container}>
         <OnboardingDots step={4} />
 
         <ScrollView
@@ -113,8 +110,7 @@ export function Onboarding4Screen({ navigation }: Props) {
           <PrimaryButton label="Back" onPress={() => navigation.goBack()} />
           <PrimaryButton label="Next" onPress={handleFinish} />
         </View>
-        </View>
-      </TouchableWithoutFeedback>
+      </View>
 
       <ProfilePictureModal
         visible={pickerTarget !== null}

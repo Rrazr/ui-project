@@ -29,6 +29,7 @@ export function MessagesScreen() {
       <FlatList
         data={threads}
         keyExtractor={(item) => item.id}
+        style={styles.list}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
@@ -76,6 +77,9 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.xxl,
     fontWeight: '400',
     color: theme.colors.textPrimary,
+  },
+  list: {
+    flex: 1,
   },
   listContent: {
     paddingBottom: 110,

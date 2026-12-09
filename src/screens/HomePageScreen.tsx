@@ -86,6 +86,7 @@ export function HomePageScreen() {
       <FlatList
         data={filteredPosts}
         keyExtractor={(item) => item.id}
+        style={styles.list}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         keyboardDismissMode="on-drag"
@@ -162,6 +163,9 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.iconButtonBg,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  list: {
+    flex: 1,
   },
   listContent: {
     paddingBottom: 110,

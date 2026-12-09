@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { useNavigation } from '@react-navigation/native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { DeckCardData, SwipeDeck } from '../components/SwipeDeck';
@@ -9,6 +9,13 @@ import { RootStackParamList } from '../types';
 export function JobMatchScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const [deckKey, setDeckKey] = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      setDeckKey((k) => k + 1);
+    }, [])
+  );
   const {
     user,
     henchmen,
@@ -73,6 +80,7 @@ export function JobMatchScreen() {
   return (
     <ScreenBackground>
       <SwipeDeck
+        key={deckKey}
         cards={cards}
         emptyTitle={
           isEmployer ? 'No more henchmen nearby' : 'No more villain gigs left'

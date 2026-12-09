@@ -27,6 +27,7 @@ function MainTabsNavigator() {
   return (
     <>
       <Tab.Navigator
+        detachInactiveScreens={false}
         tabBar={(props) => <FloatingTabBar {...props} />}
         screenOptions={{ headerShown: false }}
       >
